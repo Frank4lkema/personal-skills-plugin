@@ -5,8 +5,10 @@ description: >
   components, forms, filters, tables and Stimulus wiring checked against the conventions of the
   pulse-ui skill (rails-toolkit) — including its full completion audit, a comparison with the
   legacy screen it replaces, earlier review decisions in the same migration series, and a click
-  round through the rendered screens in a separate worktree. Read-only towards the PR: reports
-  findings, never comments on GitHub without explicit approval of the exact text. Typically via a
+  round through the rendered screens in a separate worktree as user f.alkema, after which the
+  findings are walked through one by one with localhost URLs while the server keeps running.
+  Read-only towards the PR: reports findings, never comments on GitHub without explicit approval
+  of the exact text. Typically via a
   `pulse-pull-request-review <pr-nummer|pr-url|story-id>` command. Triggers on "review de pulse
   van deze PR", "check de pulse-elementen", "klopt deze PR met de pulse-ui skill".
 disable-model-invocation: true
@@ -41,8 +43,10 @@ gebruik je één aparte read-only reviewer; die adviseert alleen.
   een **aparte worktree** (stap 6) en verandert daar geen code.
 - **Geen muterende kliks.** In de klikronde niets opslaan, verwijderen, archiveren, activeren,
   verwerken, importeren of starten. Formulieren openen en invullen mag, versturen niet.
+- **Server blijft draaien tot ik klaar ben.** Na de klikronde en het rapport loop ik de
+  bevindingen één voor één door op die localhost-poort (stap 8). Stop niets voor stap 9.
 - **Nooit zelfstandig op GitHub reageren**: geen review, comment, reaction, approve of
-  request-changes. Alleen na expliciet akkoord op de **exacte tekst** (zie stap 8).
+  request-changes. Alleen na expliciet akkoord op de **exacte tekst** (zie stap 10).
 - **Review niet uit je hoofd.** Lukt het niet om de `pulse-ui`-skill te laden, stop dan en zeg
   dat. Een Pulse-review zonder de actuele regels is waardeloos.
 
@@ -260,8 +264,12 @@ dat het statisch mag blijven.
    ```
 
    Wacht tot `curl -s -o /dev/null -w "%{http_code}" localhost:<poort>/` antwoordt.
-4. **Inloggen**: kom je op een loginpagina, vraag dan of ik in de Paseo-browser inlog. Lukt
-   het niet, dan geen klikronde: zet het onder *Niet gecontroleerd*.
+4. **Inloggen als `f.alkema`**: log zelf in met de gebruiker `f.alkema`, zonder het eerst te
+   vragen. Dit is mijn dev-omgeving op `localhost`; daar is alleen het e-mailadres van de
+   gebruiker genoeg, er is geen wachtwoord. Loop daarna zelf door de schermen uit de PR; vraag
+   niet of je mag beginnen. Ken je het e-mailadres van `f.alkema` niet, vraag het dan één keer.
+   Lukt inloggen daarna niet, dan geen klikronde: zet het onder *Niet gecontroleerd*. Alleen
+   `localhost`; wijst de URL of database naar productie, stop dan.
 
 Meld in één regel worktree, poort en welke schermen je gaat doorlopen.
 
@@ -283,9 +291,13 @@ Gebruik de Paseo-browser (`browser_*`). Per scherm uit de PR, met echte data:
 - **Tekst**: lees de gerenderde tekst na op Engels, ruwe enum-keys en inconsistente termen.
 - **Menu**: het juiste menu-item licht op op index, show en sections.
 
-Een bevinding uit de klikronde krijgt de URL en wat je zag (een screenshot alleen als die iets
-toevoegt). Stop na afloop alle processen die je hebt gestart. Laat de worktree staan; die
-ruim ik zelf op.
+Een bevinding uit de klikronde krijgt de volledige URL en wat je zag (een screenshot alleen als
+die iets toevoegt).
+
+**Laat de server draaien.** Stop de app, `bin/dev` en de worktree niet na de klikronde en niet
+na het rapport: ik loop de bevindingen daarna zelf één voor één door in mijn eigen browser op
+die poort (stap 8). Stoppen gebeurt pas in stap 9, als ik zeg dat ik klaar ben. De worktree
+laat je altijd staan; die ruim ik zelf op.
 
 ## 7. Rapporteren
 
@@ -295,11 +307,13 @@ Kort en scanbaar, in deze volgorde:
 PR #<n> — <titel> (<branch>)
 Maatstaf: pulse-ui <versie> (<bron>)
 Pulse-bestanden: <aantal> — <schermen in een paar woorden>
-Klikronde: <worktree, poort> | niet gedaan — <reden>
+Klikronde: <worktree, poort — server draait nog> | niet gedaan — <reden>
 
 Bevindingen
 1. [moet] <bestand:regel> — <wat er mis is>
-   Bron: audit #<n> / <sectie of recept> — "<korte quote>" | oud scherm | klikronde: <URL, wat je zag>
+   URL: http://localhost:<poort>/<pad> (het scherm waar ik het zie; bij een puur
+   code-bevinding het scherm waar de code op uitkomt)
+   Bron: audit #<n> / <sectie of recept> — "<korte quote>" | oud scherm | klikronde: wat je zag
    Voorstel: <concrete wijziging, met een klein codefragment als dat helpt>
 2. [advies] ...
 
@@ -328,9 +342,33 @@ Sorteer op ernst. Geen bevindingen? Zeg dat in één regel en toon toch de audit
 *Kandidaat-lessen* zijn bevindingen uit het oude scherm, de klikronde of de schermcorrectheid
 waarvoor `pulse-ui` nog geen regel heeft. Wijzig `pulse-ui` niet zelf; dat is een gedeelde repo.
 
-## 8. Daarna — alleen op mijn verzoek
+## 8. Bevindingen één voor één doorlopen — standaard na het rapport
 
-Vraag in één zin wat ik ermee wil. Mogelijke vervolgen:
+Wacht niet op een verzoek: begin direct na het rapport met de bevindingen, met de server nog
+draaiend. Eén bevinding tegelijk, in volgorde van ernst:
+
+- Nummer en ernst, wat er mis is, en waar in de code (`bestand:regel`).
+- De **volledige URL** op de draaiende server (`http://localhost:<poort>/…`) en wat ik daar
+  moet doen of zien (welk filter, welke kolom, welke knop). Zo kan ik hem zelf openen en
+  bekijken.
+- Het voorstel, kort.
+- Sluit af met de vraag wat ik ermee wil: oppakken, laten staan of anders. Ga pas naar de
+  volgende bevinding als ik besloten heb; een besluit over het ene punt geldt niet voor het
+  volgende.
+
+Is een URL afhankelijk van data (een specifiek record), geef dan een record dat je in de
+klikronde zelf hebt gebruikt. Noteer mijn besluit per bevinding; die lijst is de basis voor
+stap 10.
+
+## 9. Opruimen — pas als ik klaar ben
+
+Stop de gestarte processen (`bin/dev`, de `tail -f /dev/null`-pijp, losse servers) pas als ik
+zeg dat ik klaar ben met de bevindingen, of als ik erom vraag. Controleer eerst welke processen
+je zelf hebt gestart en stop alleen die. De worktree blijft staan.
+
+## 10. Daarna — alleen op mijn verzoek
+
+Vraag in één zin wat ik met de besluiten uit stap 8 wil. Mogelijke vervolgen:
 
 - **Op de PR zetten.** Toon eerst per bevinding de exacte commenttekst en de plek
   (`bestand:regel`). Plaats pas na expliciet akkoord op die teksten, als **één review met
