@@ -19,6 +19,7 @@ een gedeelde, stap-voor-stap basis-workflow.
 | `ochtend-rapport` | `/ochtend-rapport [sinds]` | Mijn **dagstart**: haalt de Shortcut-stories op die op mijn naam staan en al mijn open PR's (over alle repo's), laat zien wat er sinds gisteren 16:00 is veranderd (maandag: sinds vrijdag) en zet per PR en story de volgende actie in een geprioriteerde lijst voor vandaag. Per story vergelijkt hij de Shortcut-state met de **live** PR- en deploystatus (gemerged? op staging? live?) en stelt state-wissels voor die alleen na jouw akkoord worden doorgevoerd. Verder read-only: merget of plaatst niets. Staat los van de story-workflow. |
 | `poc-pulse` | `/poc-pulse <wat de poc moet laten zien>` | Maakt van **één zin** een snelle, klikbare **POC in Pulse** om via window sharing te laten zien: korte verkenning, echte lokale data, alleen Pulse-componenten, een smoke-check en op verzoek een deploy naar een staging-kanaal. Wegwerpwerk op een `poc/`-branch: geen tests, geen PR. Staat los van de story-workflow. |
 | `pulse-pull-request-review` | `/pulse-pull-request-review <pr-nummer\|pr-url\|story-id>` | Reviewt een PR **alleen op de Pulse-elementen**: views, forms, filters, tabellen, dialogs en Stimulus-koppelingen langs de regels en de volledige completion audit van de **`pulse-ui`-skill** (rails-toolkit), vergeleken met het oude scherm en eerdere reviewbeslissingen in de reeks, plus een klikronde door de schermen in een aparte worktree. Per bevinding de bron (regel, oud scherm of klikronde) en aan het eind kandidaat-lessen voor `pulse-ui`. Read-only richting de PR: plaatst alleen na akkoord op de exacte tekst één `COMMENT`-review op GitHub. Staat los van de story-workflow. |
+| `pull-request-review` | `/pull-request-review <pr-nummer\|pr-url\|story-id>` | Reviewt de PR van een collega **zoals ik review**: plek van logica, hergebruik van bestaande code, correctheid tegen de story, testkwaliteit, Rails-conventies, queries, Sidekiq en hygiëne, langs mijn stijlprofiel (`review-stijl.md`, afgeleid uit drie jaar eigen reviews). Opmaak laat hij aan Rubocop. Raakt de PR UI-schermen, dan volgt de **Pulse-review** erachteraan. Alle bevindingen loop je **één voor één** door, elk met een concept-comment in mijn eigen korte vraagstijl; pas na akkoord op de exacte teksten en het review-event gaat er één review naar GitHub. Staat los van de story-workflow. |
 | `review-analyse` | `/review-analyse [periode \| story-ids]` | Gaat door de **reviewerbevindingen** die de story-workflows in de Obsidian Dev Log vastleggen (`## Reviewer` en `## Greptile`), bundelt terugkerende patronen, vergelijkt de reviewers (Codex tegen Claude) en bespreekt de punten **één voor één** met je om er learnings uit te halen. Elk besluit landt direct in `Review Learnings/<datum>.md`; skills of projectafspraken wijzigt hij alleen na akkoord op de exacte tekst. Staat los van de story-workflow. |
 
 De drie story-skills volgen dezelfde basis, die begint met een **hervatten-check (stap 0)**:
@@ -81,6 +82,9 @@ skills/
 │   └── SKILL.md           ← /poc-pulse <zin> (los van de basis)
 ├── pulse-pull-request-review/
 │   └── SKILL.md           ← /pulse-pull-request-review <pr|story> (los van de basis)
+├── pull-request-review/
+│   ├── SKILL.md           ← /pull-request-review <pr|story> (los van de basis)
+│   └── review-stijl.md    ← mijn reviewstijl: waar ik op let en hoe ik het opschrijf
 └── review-analyse/
     └── SKILL.md           ← /review-analyse [periode|story-ids] (los van de basis)
 ```
@@ -179,7 +183,7 @@ niet volledig:
   en self-review.
 - **Greptile** — reviewbot op de PR's.
 - **`rails-toolkit:pulse-ui`** — de Pulse-skill uit de agent-skills; maatstaf voor
-  `pulse-pull-request-review`.
+  `pulse-pull-request-review` (en daarmee ook voor de UI-ronde van `pull-request-review`).
 - **Obsidian MCP** — voor het dev-logboek aan het eind.
 - Hooks (formatteren/linten/`verify-done`/route-detectie) draaien in mijn eigen setup en
   zijn geen onderdeel van deze repo.
