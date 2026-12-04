@@ -116,10 +116,10 @@ per analyse: `Review Learnings/<YYYY-MM-DD>.md`.
 
 - **Bereik:** <argument of "alles sinds vorige analyse">
 - **Besproken stories:** sc-123, sc-456, …
-- **Reviewers:** <bijv. codex/gpt-5.6-sol: 5 rondes, claude: 1 ronde (terugval: usage limit)>
+- **Reviewers:** <bijv. codex/gpt-6.2-sol: 5 rondes, claude: 1 ronde (terugval: usage limit)>
 
 ## Punt 1 — <korte titel>
-- **Gevonden in:** sc-123 (codex/gpt-5.6-sol), sc-456 (claude)
+- **Gevonden in:** sc-123 (codex/gpt-6.2-sol), sc-456 (claude)
 - **Bevinding(en):** <kort, met bestand:regel>
 - **Analyse:** <waarom het gebeurde>
 - **Learning:** <de letterlijke regel>

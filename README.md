@@ -36,7 +36,7 @@ branch en PR blijven behouden. Alleen een PR openen triggert het opruimen nog ni
 Alle workflows houden onderzoek, analyse, planning, uitvoering, tests en fixes bij de
 **hoofdagent**. Alleen een onafhankelijke review gaat naar **één aparte read-only reviewer**;
 geen losse analyse-, uitvoer- of testagents meer. De story-workflows gebruiken die reviewer
-vóór Plannotator Review, bij voorkeur Codex (`gpt-5.6-sol`) met terugval op Claude, en leggen
+vóór Plannotator Review, bij voorkeur Codex (`gpt-6.2-sol`) met terugval op Claude, en leggen
 de bevindingen direct vast in de Obsidian Dev Log; `/review-analyse` haalt daar learnings uit. De overige workflows krijgen hierdoor geen extra reviewstap.
 Zonder subagentondersteuning doet de hoofdagent ook de review, met de expliciete melding
 dat die niet onafhankelijk is.

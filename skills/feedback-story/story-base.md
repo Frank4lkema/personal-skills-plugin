@@ -415,20 +415,20 @@ Gebruik, als je harness subagents ondersteunt, één aparte, read-only reviewer 
 context. Kies die reviewer in deze volgorde:
 
 1. **Andere provider dan de hoofdagent.** Draai je zelf op Claude, dan via Codex het
-   OpenAI-model **`gpt-5.6-sol`** (niet het default-model `gpt-6-astra`); draai je op OpenAI,
+   OpenAI-model **`gpt-6.2-sol`** (niet het default-model `gpt-6-astra`); draai je op OpenAI,
    dan Claude. Per harness:
    - **Paseo:** controleer met `list_providers` dat de provider (`codex`) `available` is en
-     met `list_models` dat `gpt-5.6-sol` erin staat, en start de reviewer met `create_agent`
-     (`provider: codex/gpt-5.6-sol`, `settings.modeId: "auto"`; Paseo neemt de modus niet
+     met `list_models` dat `gpt-6.2-sol` erin staat, en start de reviewer met `create_agent`
+     (`provider: codex/gpt-6.2-sol`, `settings.modeId: "auto"`; Paseo neemt de modus niet
      over van een Claude-hoofdagent en weigert de start zonder expliciete modus). Paseo kent
      voor Codex geen read-only modus: zet in de prompt expliciet dat de reviewer niets
      wijzigt, commit of pusht.
    - **Codex-CLI zonder Paseo:**
-     `codex exec --model gpt-5.6-sol --sandbox read-only "<reviewprompt>"` vanuit de worktree.
-   - **Pi met pi-subagents:** de rol `reviewer`, op `gpt-5.6-sol` als dat in Pi
+     `codex exec --model gpt-6.2-sol --sandbox read-only "<reviewprompt>"` vanuit de worktree.
+   - **Pi met pi-subagents:** de rol `reviewer`, op `gpt-6.2-sol` als dat in Pi
      geconfigureerd is.
 
-   Staat `gpt-5.6-sol` niet in de lijst, kies dan geen ander OpenAI-model maar val terug
+   Staat `gpt-6.2-sol` niet in de lijst, kies dan geen ander OpenAI-model maar val terug
    zoals hieronder en meld dat.
 2. **Terugval op de eigen provider (Claude-abonnement)** als de andere provider geen ruimte
    heeft: provider niet `available`, niet ingelogd, of de start of het antwoord meldt een
