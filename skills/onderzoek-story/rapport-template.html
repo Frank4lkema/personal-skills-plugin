@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>sc-{{STORY_ID}} — {{KORTE TITEL}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface-1: #fcfcfb;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --ref: #898781;
+  --swap: #fff4e0; --swap-border: #eda100;
+  --ok: #1baf7a; --warn: #eda100; --bad: #d0342c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+    --swap: #2e2410; --swap-border: #c98500;
+    --ok: #199e70; --warn: #c98500; --bad: #e5544b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--page); color: var(--text-primary); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px; min-height: 100vh; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 24px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+.sub { color: var(--text-secondary); margin: 0; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; }
+.answer { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--s1); background: var(--page); border-radius: 0 8px 8px 0; }
+.deadline { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; margin-top: 8px; }
+.deadline::before { content: "⏰"; }
+
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 16px; }
+.node { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-width: 120px; flex: 1; }
+.node b { display: block; font-size: 13px; overflow-wrap: anywhere; }
+.node span { color: var(--text-secondary); font-size: 12px; }
+.node.swap { background: var(--swap); border: 2px solid var(--swap-border); }
+.arrow { align-self: center; color: var(--muted); font-size: 18px; }
+.stack { display: grid; gap: 6px; flex: 1.4; }
+.legend-note { margin-top: 12px; color: var(--text-secondary); font-size: 13px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 12px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid var(--grid); }
+th { color: var(--text-secondary); font-weight: 600; }
+td code { font-size: 12px; }
+td a { color: var(--s1); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); font-size: 12px; white-space: nowrap; }
+.pill.ok { border-color: var(--ok); color: var(--ok); }
+.pill.warn { border-color: var(--warn); color: var(--warn); }
+.pill.bad { border-color: var(--bad); color: var(--bad); }
+.svc { display: block; margin-left: 16px; font-size: 12px; color: var(--s1); text-decoration: none; }
+.svc:hover { text-decoration: underline; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.src { color: var(--muted); font-size: 11px; }
+
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0 0; font-size: 13px; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; color: var(--text-secondary); }
+
+.chart-box { position: relative; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin: 8px 0; }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; margin-right: 6px; vertical-align: middle; }
+svg text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg .lbl { font-size: 12px; fill: var(--text-primary); font-weight: 600; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.12); display: none; min-width: 170px; }
+.tip div { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+details { margin-top: 12px; font-size: 13px; }
+summary { cursor: pointer; color: var(--text-secondary); }
+
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 12px; counter-reset: s; }
+.step { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; counter-increment: s; }
+.step::before { content: counter(s); display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--text-primary); color: var(--surface-1); font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+.step b, .procon b { display: block; font-size: 13px; }
+.step span, .procon span { color: var(--text-secondary); font-size: 12px; }
+.step em { display: block; font-style: normal; color: var(--muted); font-size: 11px; margin-top: 4px; }
+.procon { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.two { grid-template-columns: 1fr 1fr; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+
+<header>
+  <h1>{{De vraag van de story in gewone taal}}</h1>
+  <p class="sub">sc-{{STORY_ID}} onderzoek · {{datum}} · <a href="{{story-url}}">story in Shortcut</a></p>
+  <div class="deadline">{{Alleen als er een harde datum is}}</div>
+</header>
+
+<section class="card">
+  <h2>In het kort</h2>
+  <p class="answer">{{Het antwoord op de story in drie tot vijf zinnen. Wie alleen dit leest, weet wat er speelt en wat het advies is.}}</p>
+</section>
+
+<section class="card">
+  <h2>Begrippen</h2>
+  <p class="sub">Termen uit de code en het domein die verderop terugkomen.</p>
+  <dl class="terms">
+    <dt>{{term}}</dt><dd>{{één zin in gewone taal}} <span class="src">{{pad/bestand.rb:12}}</span></dd>
+  </dl>
+</section>
+
+<section class="card">
+  <h2>1. Hoe het nu werkt</h2>
+  <p class="sub">{{Eén zin: wat deze flow voor de business doet.}}</p>
+  <div class="flow">
+    <div class="node"><b>{{Ingang}}</b><span>{{route, job of knop}}</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>{{Klasse}}</b><span>{{wat er gebeurt}}</span></div>
+    <div class="arrow">→</div>
+    <div class="node swap"><b>{{Het punt waar het om draait}}</b><span>{{nu: … / straks: …}}</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>{{Uitkomst}}</b><span>{{waar het landt}}</span></div>
+  </div>
+  <p class="legend-note">Gemarkeerd = {{waarom dit punt telt}}.</p>
+</section>
+
+<section class="card">
+  <h2>2. {{Onderzoeksvraag als kop}}</h2>
+  <p class="sub">{{Waarom deze vraag ertoe doet.}}</p>
+  <table>
+    <thead><tr><th>{{Optie / geval}}</th><th>{{Hoe}}</th><th>{{Wat in de code}}</th><th>{{Inspanning}}</th><th>{{Risico's / let op}}</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="sw" style="background:var(--s1)"></span><b>{{naam}}</b><a class="svc" href="{{url}}" target="_blank" rel="noopener">{{bron}}</a></td>
+        <td>{{…}}</td>
+        <td><code>{{pad/bestand.rb}}</code></td>
+        <td><span class="pill">{{S · ±½ dag}}</span></td>
+        <td>{{…}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="answer"><b>Antwoord:</b> {{het antwoord op deze vraag in één tot drie zinnen}}</p>
+</section>
+
+<section class="card">
+  <h2>{{N}}. {{Cijfers — alleen met echte data}}</h2>
+  <p class="sub">{{Bron van de cijfers en hoe ze gemeten zijn.}}</p>
+  <div class="legend" id="legend"></div>
+  <div class="chart-box" id="chartBox">
+    <svg id="chart" width="100%" height="320" role="img" aria-label="{{wat de grafiek laat zien}}"></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+  <details>
+    <summary>Tabel</summary>
+    <table id="dataTable"></table>
+  </details>
+</section>
+
+<section class="card">
+  <h2>{{N}}. Advies</h2>
+  <div class="steps two">
+    <div class="procon"><b>Voordelen</b><span>{{…}}</span></div>
+    <div class="procon"><b>Nadelen</b><span>{{…}}</span></div>
+  </div>
+  <p class="legend-note"><b>Advies:</b> {{wat ik zou doen en waarom}}</p>
+</section>
+
+<section class="card">
+  <h2>{{N}}. Route</h2>
+  <div class="steps">
+    <div class="step"><b>{{Stap}}</b><span>{{wat}}</span><em>{{wanneer / wie}}</em></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>{{N}}. Samenvatting en vervolgstappen</h2>
+  <div class="steps two">
+    <div class="procon"><b>Conclusies</b><span>
+      {{conclusie}}<br><br>
+      {{conclusie}}
+    </span></div>
+    <div class="procon"><b>Open punten</b><span>
+      ☐ {{open punt — wie of wat het kan beantwoorden}}<br>
+    </span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Bronnen</h2>
+  <p class="legend-note">
+    <a href="{{url}}" target="_blank" rel="noopener">{{naam}}</a> ·
+    <code>{{pad/bestand.rb:42}}</code> ·
+    <code>{{commit-hash}}</code> ·
+    <a href="{{story-url}}" target="_blank" rel="noopener">sc-{{id}}</a>
+  </p>
+</section>
+
+</div>
+</div>
+</body>
+</html>
