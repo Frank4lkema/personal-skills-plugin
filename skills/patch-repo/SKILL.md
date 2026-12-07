@@ -151,10 +151,21 @@ onbewaakte run gebruik je een eigen, aparte kloon.
 **Ruby (`rubygems`)** — conservatief, zodat alleen dit gem beweegt:
 
 ```bash
-bundle update <package> --conservative
+BUNDLED=$(awk '/^BUNDLED WITH/ { getline; gsub(/ /, ""); print }' Gemfile.lock)
+gem list bundler -i -v "$BUNDLED" >/dev/null || gem install bundler -v "$BUNDLED"
+bundle _"$BUNDLED"_ update <package> --conservative
 git diff --stat Gemfile.lock
 grep -E "^    <package> \(" Gemfile.lock            # check: is de doelversie gehaald?
+git diff Gemfile.lock | grep -A2 'BUNDLED WITH'    # check: moet leeg zijn
 ```
+
+**De bundler-versie mag niet veranderen.** Een lokale bundler die nieuwer is dan die in
+`BUNDLED WITH` herschrijft dat blok stilletjes, en dan hoort de bundler-upgrade ineens bij
+een security-PR. Draai daarom alles met de bundler uit de lockfile (`bundle _<versie>_ …`,
+ook `bundle install` voor de tests) en controleer vlak voor de commit nogmaals dat
+`BUNDLED WITH` ongewijzigd is. Is hij toch veranderd? Zet de oude versie terug in
+`Gemfile.lock` en draai `bundle _<versie>_ install`, zodat de lockfile weer consistent is
+met die versie. Lukt dat niet, open dan geen PR en meld het.
 
 **JavaScript (`npm`-ecosystem)** — niet elke app draait op npm, een deel gebruikt **yarn**.
 De lockfile beslist: `package-lock.json` → npm, `yarn.lock` → yarn. Liggen er allebei, dan
@@ -217,6 +228,7 @@ dat de suite rood is en wat er faalt. Verzwijg dat nooit.
 Volg de conventie die de auto-fix-workflow ook gebruikt:
 
 ```bash
+git diff HEAD -- Gemfile.lock | grep -A2 'BUNDLED WITH'   # Ruby: moet leeg zijn, zie stap 4
 git add -A
 git commit -m "Security: bump <package> to <doelversie> (<severity>)"
 git push -u origin HEAD
