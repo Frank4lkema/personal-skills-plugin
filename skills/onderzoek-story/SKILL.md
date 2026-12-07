@@ -211,7 +211,8 @@ dat het rapport klaar is.
 Leg me in één bericht twee dingen voor:
 
 **a. Concept-comment onder de onderzoekstory.** Kort: de conclusie in twee of drie zinnen, het
-advies in één zin, de open punten als lijstje en de vermelding dat het rapport als bijlage
+advies in één zin, de open punten als **genummerd** lijstje (`1.`, `2.`, geen streepjes, zodat
+iemand met "1: ja, 2: nee" kan antwoorden) en de vermelding dat het rapport als bijlage
 meekomt. Tag mensen met hun `@mention_name` als een open punt bij hen ligt.
 
 **b. Voorgestelde vervolgstories**, afgeleid uit de route en de open punten. Per story één regel:

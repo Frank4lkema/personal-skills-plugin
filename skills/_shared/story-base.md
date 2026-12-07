@@ -66,6 +66,10 @@ destructieve actie sla je dus nooit over om kort te blijven.
 **Check vóór het versturen:** lees alleen de eerste en de laatste regel. Weet ik daarmee wat
 er net gebeurd is en wat ik nu moet doen? Zo niet, herschrijf het begin of het einde.
 
+**Geldt voor élke comment onder een Shortcut-story:** stel je meer dan één vraag, nummer ze
+dan (`1.`, `2.`, `3.`) in plaats van streepjes. Dan kan de PO of collega antwoorden met
+"1: ja, 2: nee" zonder de vraag te herhalen. Eén vraag blijft gewoon een zin.
+
 **Geldt voor élke commit in deze workflow (niet alleen de PR-stap):** zet NOOIT een
 `Co-authored-by: ... Anthropic`/`Claude`-trailer of andere AI-attributie ("Generated with
 Claude" e.d.) in een commit-message. Commit op naam van de gebruiker, zonder co-author.
