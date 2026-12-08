@@ -104,6 +104,29 @@ Lees daarnaast:
   Greptile al meldt en nog open staat, zet je onder *Al gemeld door Greptile*; klopt het punt,
   dan telt het wel mee voor het oordeel.
 - **CI-status** uit `statusCheckRollup`: falende checks zijn een bevinding.
+- **Commits die niet bij de PR horen.** Loop de commitlijst na:
+
+  ```bash
+  gh pr view <PR> --json commits --jq '.commits[] | "\(.oid[0:7]) \(.messageHeadline)"'
+  ```
+
+  Elke commit hoort bij deze story. Lift er werk mee van een andere story (een ander
+  `sc-`-nummer, een merge van een andere featurebranch) of zitten er al gemergede commits in
+  van een oude base, dan is dat een **[blokkerend]** punt: dat werk is niet als deel van deze
+  PR gereviewd. Noem de commits bij hash en titel.
+- **Omvang**, verdeeld over app-code, tests, database en docs:
+
+  ```bash
+  gh pr view <PR> --json files --jq '
+    def bucket: if test("^(spec|test)/") then "tests" elif test("^db/") then "db"
+      elif test("\\.md$|^docs/") then "docs" else "app" end;
+    (.files | group_by(.path | bucket)
+      | map("\(.[0].path | bucket) +\(map(.additions) | add) −\(map(.deletions) | add)")
+      | join(" · ")) + " · \(.files | length) bestanden"'
+  ```
+
+  Noem daarnaast in gewone woorden welke twee tot vier gebieden de PR raakt (bv. "orderimport,
+  facturatie-job, Pulse-index"). Dat komt bovenaan het rapport.
 
 ## 3. Reviewen
 
@@ -149,6 +172,7 @@ Kort en scanbaar:
 
 ```text
 PR #<n> — <titel> (<auteur>, <branch>)
+Omvang: app +58 −35 · tests +316 −95 · 24 bestanden — raakt <gebieden in gewone woorden>
 Story: sc-<id> — <titel> | geen story gevonden
 CI: groen | faalt: <check>
 UI-schermen: ja → Pulse-review volgt na deze ronde | nee
@@ -170,7 +194,9 @@ Sorteer op gewicht. Geen bevindingen? Zeg dat in één regel.
 
 Begin direct na het rapport, zonder te wachten op een verzoek. Per bevinding:
 
-- Nummer en gewicht, wat er mis is en waar (`bestand:regel`, met de relevante regels code).
+- Eerste regel: `Bevinding <n> van <totaal> · [gewicht] · Advies: <plaatsen / aanpassen / laten
+  vallen>`, zodat ik na één regel weet wat je voorstelt.
+- Wat er mis is en waar (`bestand:regel`, met de relevante regels code).
 - Waarom het volgens mijn stijl een punt is (welk punt uit `review-stijl.md`), en de
   onderbouwing (bestaande code met pad, story, data of spec-uitkomst).
 - Het **concept-comment**, letterlijk zoals het geplaatst zou worden.

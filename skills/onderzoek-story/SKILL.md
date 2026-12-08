@@ -118,6 +118,12 @@ landt het, wat gebeurt er bij een fout.
   een open punt en schat je het niet.
 - **Extern.** Documentatie van leveranciers, API-limieten, prijzen, wet- en regelgeving: zoek
   het op het web op en bewaar de URL. Gebruik officiële bronnen boven blogs.
+- **"Dat kan niet"?** Zegt de story, een collega, documentatie of een foutmelding dat iets niet
+  kan (een API die het niet ondersteunt, een gem zonder die optie, een limiet), behandel dat als
+  een te toetsen bewering, niet als feit. Zoek de plek waar de beperking echt zit
+  (`pad/bestand.rb:42`, een sectie in de docs of de spec), of laat zien dat hij er niet is. Zit
+  hij alleen in de laag die wij gebruiken, neem dan in de opties minstens één route mee die
+  eronder doorgaat of die laag vervangt.
 - **Mensen.** Kan alleen iemand het beantwoorden (de PO, finance, een collega die het bouwde)?
   Dan wordt het een open punt met naam en de exacte vraag. Gok het antwoord niet.
 
@@ -145,7 +151,10 @@ onderwerp aan, maar houd de stijl.
 6. **Cijfers:** alleen met echte data. Gebruik een interactieve grafiek in inline SVG met
    vanilla JS (zoals de kostengrafiek in het voorbeeld) en volg de `dataviz`-skill. Zet altijd een
    uitklapbare tabel met dezelfde cijfers eronder. Zonder data laat je deze kaart weg.
-7. **Advies:** wat jij zou doen en waarom, met de belangrijkste afweging.
+7. **Advies:** wat jij zou doen en waarom, met de belangrijkste afweging. Sluit af met het
+   **go/no-go-criterium**: de meting, test of check die bepaalt of het advies klopt, en de
+   kleinste spike die de riskantste aanname bewijst of ontkracht. Kun je zo'n criterium niet
+   noemen, zeg dat dan; dan is het advies nog een vermoeden.
 8. **Route:** de stappen naar de oplossing, met wie of wanneer als dat bekend is. Deze stappen
    worden straks de vervolgstories.
 9. **Samenvatting en vervolgstappen:** conclusies links, open punten als afvinklijst rechts.
