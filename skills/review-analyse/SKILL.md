@@ -85,7 +85,9 @@ Vraag of ik de volgorde wil aanpassen of punten wil overslaan, en begin pas daar
 
 ## 4. Punten één voor één bespreken
 
-Geef per punt:
+Begin elk punt met één kopregel: `Punt <n> van <totaal> — <korte titel> · Advies: <overnemen |
+aanpassen | niet overnemen | later>`. Dan weet ik na één regel wat je voorstelt; de rest is de
+onderbouwing. Geef daarna per punt:
 
 - **Wat er gevonden is:** de bevindingen zo letterlijk mogelijk uit de Dev Log, met story-id,
   reviewer-provider en `bestand:regel`.

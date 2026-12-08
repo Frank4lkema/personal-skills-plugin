@@ -116,15 +116,17 @@ Dump niet meteen alle comments in de chat. Ga daarna naar comment 1.
 Toon per ronde exact één comment of thread in dit vaste formaat:
 
 ```text
-Comment <n> van <totaal> — <auteur>
+Comment <n> van <totaal> — <auteur> · Advies: <overnemen / niet overnemen / later / eerst bespreken>
 Locatie: <bestand:regel, algemene PR-comment of review> — <GitHub-link>
 Feedback: <letterlijke comment, alleen ingekort als je dat duidelijk markeert>
 Context: <wat de huidige code doet>
 Beoordeling: <terecht / deels terecht / niet terecht / onduidelijk>
-Advies: <overnemen / niet overnemen / later / eerst bespreken>
 Plan-impact: <geen / wijkt af: ... / onbekend>
 Gevolg: <exact welke code/tests zouden veranderen, of waarom niets hoeft te veranderen>
 ```
+
+Het advies staat in de eerste regel, zodat ik na één regel weet wat je voorstelt; de velden
+eronder zijn de onderbouwing.
 
 Onderzoek de code vóór je adviseert; neem de conclusie van de reviewer niet klakkeloos over.
 Als er meerdere redelijke oplossingen zijn, geef maximaal drie concrete opties met je

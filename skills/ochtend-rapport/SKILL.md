@@ -193,13 +193,15 @@ Sinds <peilmoment>: <n> nieuwe review(s), <n> nieuwe comment(s), <n> PR('s) van 
 
 ## Pull requests (<n> open)
 | PR | Story | Status | Volgende actie |
-| [product#3392](…) | sc-136249 | ✅ approved · CI groen · 3 open threads | Feedback doorlopen |
+| [product#3392](…) | sc-136249 | nieuw: ✅ approved · CI groen · 3 open threads | Feedback doorlopen |
+Ongewijzigd: 2 PR's zonder actie voor mij.
 
 ## Stories (<n> op mijn naam)
 | Story | State | Werkelijkheid | Volgende actie |
 | [sc-130608](…) Pulse conventie… | Ready for Review | 4/4 PR's gemerged · live in pulse | → *Done* voorstellen |
 | [sc-136504](…) Huidige einddatum… | Ready for Testing | [mother5#10512](…) nog open | Eerst mergen, of terug naar review |
-| [sc-136393](…) Laatste update vertraagde… | Ready for Testing | [mother5#10517](…) gemerged | Geen actie — ligt bij de tester |
+| [sc-136393](…) Laatste update vertraagde… | Ready for Testing | nieuw: [mother5#10517](…) gemerged | Geen actie — ligt bij de tester |
+Ongewijzigd: 4 stories zonder actie voor mij.
 
 ## State bijwerken?
 - sc-130608: Ready for Review → Done (alle PR's gemerged en live)
@@ -211,6 +213,14 @@ Sinds <peilmoment>: <n> nieuwe review(s), <n> nieuwe comment(s), <n> PR('s) van 
 ```
 
 Laat lege secties weg. Is er niets nieuws sinds het peilmoment, zeg dat in één zin.
+
+**Alleen wat telt in de tabellen.** De tabellen *Pull requests* en *Stories* tonen alleen rijen
+die sinds het peilmoment veranderd zijn (nieuwe review of comment, andere CI-status, merge,
+deploy of state) of waar een actie voor mij uit volgt, ook een voorgestelde state-wissel.
+Markeer wat veranderd is met `nieuw:` in de status- of werkelijkheidskolom. Vat de overige rijen
+onder de tabel samen in één regel: `Ongewijzigd: <n> PR's zonder actie voor mij.` Het aantal in
+de kop (`Pull requests (<n> open)`) blijft het totaal. Vraag ik om alles, toon dan de volledige
+tabellen. *Wacht op een ander* blijft altijd volledig: daar zie ik wat stilstaat.
 
 Zet in *Vandaag doen* hoogstens vijf acties, met de belangrijkste bovenaan. Actie 1 moet
 iets zijn wat ik meteen kan starten, dus bij voorkeur een command of een link. Zijn er meer
