@@ -16,7 +16,7 @@ per harness — stem je aanpak daarop af:
   bij elkaar: start geen aparte analyse-, uitvoer- of testagents, ook niet per deelvraag of
   repo. Alleen de onafhankelijke review in stap 6 gaat naar één read-only subagent met een
   verse context, bij voorkeur op een model van een **andere provider** dan de hoofdagent
-  (hoofdagent Claude → reviewer OpenAI/Codex), met terugval op de eigen provider als die
+  (hoofdagent Claude → reviewer Google/Gemini 4 Neon), met terugval op de eigen provider als die
   andere provider geen ruimte heeft. Zie stap 6 voor de volgorde per harness.
   De hoofdagent blijft de enige writer. Heeft het harness geen subagents, doe dan zelf de
   review en meld dat die niet onafhankelijk is. Faalt ook de terugval-reviewer, schakel dan
@@ -418,21 +418,29 @@ hele repo die ongerelateerde bestanden kan wijzigen.
 Gebruik, als je harness subagents ondersteunt, één aparte, read-only reviewer met een verse
 context. Kies die reviewer in deze volgorde:
 
-1. **Andere provider dan de hoofdagent.** Draai je zelf op Claude, dan via Codex het
-   OpenAI-model **`gpt-6.2-sol`** (niet het default-model `gpt-6-astra`); draai je op OpenAI,
-   dan Claude. Per harness:
-   - **Paseo:** controleer met `list_providers` dat de provider (`codex`) `available` is en
-     met `list_models` dat `gpt-6.2-sol` erin staat, en start de reviewer met `create_agent`
-     (`provider: codex/gpt-6.2-sol`, `settings.modeId: "auto"`; Paseo neemt de modus niet
-     over van een Claude-hoofdagent en weigert de start zonder expliciete modus). Paseo kent
-     voor Codex geen read-only modus: zet in de prompt expliciet dat de reviewer niets
-     wijzigt, commit of pusht.
-   - **Codex-CLI zonder Paseo:**
-     `codex exec --model gpt-6.2-sol --sandbox read-only "<reviewprompt>"` vanuit de worktree.
-   - **Pi met pi-subagents:** de rol `reviewer`, op `gpt-6.2-sol` als dat in Pi
+1. **Andere provider dan de hoofdagent.** Draai je zelf op Claude of OpenAI, dan via
+   Antigravity het Google-model **Gemini 4 Neon** (`gemini-4-neon`, thinking `high`); draai
+   je zelf op Gemini, dan Claude. Per harness:
+   - **Paseo:** controleer met `list_providers` dat de provider (`antigravity`) `available`
+     is en met `list_models` dat `gemini-4-neon` erin staat, en start de reviewer met
+     `create_agent` (`provider: antigravity/gemini-4-neon`, `settings.modeId: "auto"`; Paseo
+     neemt de modus niet over van een Claude-hoofdagent en weigert de start zonder expliciete
+     modus). Antigravity kent geen read-only modus: zet in de prompt expliciet dat de reviewer
+     niets wijzigt, commit of pusht.
+   - **Antigravity-CLI (`agy`) zonder Paseo:** vanuit de worktree, met `-p` als laatste
+     vlag:
+     `agy --model gemini-4-neon-high --settings '{"permissions":{"allow":["read_file(*)","command(git diff)","command(git log)","command(git show)","command(git status)","command(rg)","command(grep)"],"deny":["write_file(*)"]}}' -p "<reviewprompt>"`.
+     Die regels blokkeren de schrijf-tool, maar de terminal kan nog steeds schrijven (ook
+     met `--sandbox`). De plan-modus (`--mode plan`) werkt headless niet: die stopt na de
+     aankondiging.
+   - **Pi met pi-subagents:** de rol `reviewer`, op Gemini 4 Neon als dat in Pi
      geconfigureerd is.
 
-   Staat `gpt-6.2-sol` niet in de lijst, kies dan geen ander OpenAI-model maar val terug
+   Geen van deze routes is echt read-only. Noteer daarom vóór de start `git status --short`
+   en `git rev-parse HEAD` van de worktree en vergelijk ze na elke reviewronde. Heeft de
+   reviewer toch iets gewijzigd of gecommit, draai dat dan terug en meld het.
+
+   Staat `gemini-4-neon` niet in de lijst, kies dan geen ander Gemini-model maar val terug
    zoals hieronder en meld dat.
 2. **Terugval op de eigen provider (Claude-abonnement)** als de andere provider geen ruimte
    heeft: provider niet `available`, niet ingelogd, of de start of het antwoord meldt een
@@ -442,7 +450,7 @@ context. Kies die reviewer in deze volgorde:
    `claude`; Pi: `reviewer` op het Claude-model). Wacht niet op een reset van de limiet.
 
 Meld bij de reviewresultaten altijd welke provider en welk model reviewden, en bij een
-terugval waarom (bijv. "Review door Claude — Codex: usage limit bereikt"). Geef het
+terugval waarom (bijv. "Review door Claude — Gemini: usage limit bereikt"). Geef het
 goedgekeurde plan inclusief
 codevoorbeelden, de story-acceptatiecriteria, de relevante projectafspraken, de branch/worktree
 met de te beoordelen diff en de uitgevoerde checks mee. Laat de reviewer de wijzigingen
@@ -470,7 +478,7 @@ Vul de kopvelden die je al weet (datum, type, branch, worktree) en zet de overig
 ## Reviewer
 
 ### Ronde 1 — <provider>/<model> (<datum>)
-- **Terugval:** <nee | ja — reden, bv. "Codex: usage limit bereikt">
+- **Terugval:** <nee | ja — reden, bv. "Gemini: usage limit bereikt">
 - **Bevindingen:**
   1. <bevinding, kort> — `<bestand:regel>`
      **Besluit:** <overgenomen | niet overgenomen | aan mij voorgelegd> — <reden>
