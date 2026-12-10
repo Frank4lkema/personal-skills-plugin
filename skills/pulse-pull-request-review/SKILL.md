@@ -275,7 +275,10 @@ Meld in één regel worktree, poort en welke schermen je gaat doorlopen.
 
 ### Wat je per scherm doorloopt
 
-Gebruik de Paseo-browser (`browser_*`). Per scherm uit de PR, met echte data:
+Gebruik `agent-browser` met een eigen sessie (`--session pr-<nummer>`) en `click … --human`,
+zodat ik in het zichtbare venster kan meekijken; draai vóór het eerste gebruik
+`agent-browser skills get core`. Geen `agent-browser`? Gebruik dan de Paseo-browser
+(`browser_*`). Per scherm uit de PR, met echte data:
 
 - **Index**: elk primair filter en elk drawer-filter zetten; chip weghalen; drawer sluiten met
   × en met **Zoeken** (komen select, chip en tabel overeen?); typen in een zoekveld (blijft de
@@ -287,7 +290,7 @@ Gebruik de Paseo-browser (`browser_*`). Per scherm uit de PR, met echte data:
   een dialog.
 - **Formulier**: elk veld met een bestaande waarde laden; selects leegmaken (kan de lege optie
   terug?); grootte van de HTML bij selects met veel opties
-  (`browser_evaluate`: `document.documentElement.outerHTML.length`).
+  (`agent-browser eval "document.documentElement.outerHTML.length"` of `browser_evaluate`).
 - **Tekst**: lees de gerenderde tekst na op Engels, ruwe enum-keys en inconsistente termen.
 - **Menu**: het juiste menu-item licht op op index, show en sections.
 

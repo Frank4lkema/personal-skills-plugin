@@ -793,8 +793,11 @@ afloop af. Bij een failure: herstel, draai de relevante checks opnieuw en herhaa
 
 - **Hoofdagent:** voer ook dit testwerk zelf uit in de hoofdcontext. Start geen aparte
   testagent of agentsessie; jij bewaakt de testuitkomst en verwerkt eventuele fixes.
-- **Met browserautomatisering** (bv. Claude in Chrome/Playwright): gebruik die om de flow
-  echt door te klikken in plaats van alleen de pagina op te halen.
+- **Met browserautomatisering**: klik de flow echt door in plaats van alleen de pagina op
+  te halen. Heb je de `agent-browser`-CLI (`agent-browser --version`)? Gebruik die, met een
+  eigen sessie per story (`--session sc-<STORY_ID>`) en `click … --human`, zodat ik in het
+  zichtbare venster kan meekijken. Draai vóór het eerste gebruik `agent-browser skills get core`.
+  Geen `agent-browser`? Gebruik dan wat je harness biedt (Paseo `browser_*`, Playwright).
 
 > Vul je eigen start-commando in, bv. `bin/rails server`, `npm run dev`, `docker compose up -d`.
 

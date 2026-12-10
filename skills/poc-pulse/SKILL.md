@@ -124,8 +124,9 @@ Een POC die op het scherm crasht is erger dan geen POC. Controleer daarom altijd
    tail -f /dev/null | bin/dev     # run_in_background
    ```
 
-   Heb je browserautomatisering? Klik de pagina dan ook echt door. Zo niet, zeg dat het
-   klikgedrag niet in een browser is gecontroleerd.
+   Klik de pagina dan ook echt door, bij voorkeur met `agent-browser` (zichtbaar venster,
+   `click … --human`; vóór het eerste gebruik `agent-browser skills get core`). Geen
+   browserautomatisering? Zeg dan dat het klikgedrag niet in een browser is gecontroleerd.
 
 ## 6. Laten zien
 
