@@ -32,7 +32,8 @@ reviewstap.
 
 ## Zo communiceer je met mij
 
-Ik schakel tussendoor naar ander werk. Elk bericht waarin je op mij wacht, begint met de stand
+Ik heb ADHD en lees lange berichten niet: hooguit vijf regels in de chat, kern eerst, geen
+tabellen. De inhoud hoort in het rapport, niet in de chat. Ik schakel tussendoor naar ander werk. Elk bericht waarin je op mij wacht, begint met de stand
 (`Stap 2 van 6 klaar: 6 onderzoeksvragen. Volgende: uitzoeken.`) en eindigt met precies één
 vraag. Geen aankondigingen, geen recap van wat je net deed, geen afsluiters. Zie je onderweg
 iets buiten de story, noem dat één keer aan het eind als `Los hiervan: …`.

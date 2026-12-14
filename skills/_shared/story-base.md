@@ -33,6 +33,9 @@ De workflow loopt over meerdere sessies en ik schakel ertussen naar ander werk. 
 van uit dat ik niet meer weet waar we waren. Elk bericht moet zonder de vorige te lezen
 duidelijk zijn.
 
+- **Houd elk bericht heel kort.** Ik heb ADHD en lees lange berichten niet. Hooguit vijf
+  regels in de chat, kern eerst, geen tabellen. Lange stukken horen in een bestand of de
+  Obsidian-notitie; in de chat zet je alleen de kern en het pad.
 - **Begin met de stand of de actie.** Wacht je op mij, dan begint je bericht met een
   voortgangsregel: `Stap 6 van 13 klaar: reviewer heeft 2 punten gevonden, beide gefixt.
   Volgende: PR openen.` Daarna komt pas de toelichting. De TODO-lijst laat het hele plan
