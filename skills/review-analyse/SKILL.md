@@ -5,7 +5,7 @@ description: >
   finished stories and discuss the findings one at a time to extract learnings, typically via
   a `review-analyse [periode | story-ids]` command. Reads the `## Reviewer` and `## Greptile`
   sections of the Obsidian Dev Log notes written by the story workflows, clusters recurring
-  findings, compares reviewer providers (Codex vs Claude) and records agreed learnings.
+  findings, compares reviewer providers (Gemini, Codex, Claude) and records agreed learnings.
   Triggers on "wat vond de reviewer", "review-learnings", "analyseer de reviews". Read-only
   on code; never changes skills or repos without explicit approval.
 disable-model-invocation: true
@@ -118,10 +118,10 @@ per analyse: `Review Learnings/<YYYY-MM-DD>.md`.
 
 - **Bereik:** <argument of "alles sinds vorige analyse">
 - **Besproken stories:** sc-123, sc-456, …
-- **Reviewers:** <bijv. codex/gpt-6.2-sol: 5 rondes, claude: 1 ronde (terugval: usage limit)>
+- **Reviewers:** <bijv. antigravity/gemini-4-neon: 5 rondes, claude: 1 ronde (terugval: usage limit)>
 
 ## Punt 1 — <korte titel>
-- **Gevonden in:** sc-123 (codex/gpt-6.2-sol), sc-456 (claude)
+- **Gevonden in:** sc-123 (antigravity/gemini-4-neon), sc-456 (claude)
 - **Bevinding(en):** <kort, met bestand:regel>
 - **Analyse:** <waarom het gebeurde>
 - **Learning:** <de letterlijke regel>
