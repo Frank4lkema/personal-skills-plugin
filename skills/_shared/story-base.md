@@ -9,16 +9,23 @@ overgeslagen. Vervang overal `<STORY_ID>` door de door de wrapper meegegeven sto
 Deze workflow draait in meerdere agents (o.a. Claude Code en Pi). Twee dingen verschillen
 per harness — stem je aanpak daarop af:
 
-- **Agentindeling: hoofdagent + één reviewer.** De hoofdagent doet zelf het onderzoek, de
-  analyse, planning, uitvoering, tests (ook via de UI) en alle reviewfixes. Houd die context
-  bij elkaar: start geen aparte analyse-, uitvoer- of testagents, ook niet per deelvraag of
-  repo. Alleen de onafhankelijke review in stap 6 gaat naar één read-only subagent met een
-  verse context, bij voorkeur op een model van een **andere provider** dan de hoofdagent
-  (hoofdagent Claude → reviewer Google/Gemini 4 Neon), met terugval op de eigen provider als die
-  andere provider geen ruimte heeft. Zie stap 6 voor de volgorde per harness.
-  De hoofdagent blijft de enige writer. Heeft het harness geen subagents, doe dan zelf de
-  review en meld dat die niet onafhankelijk is. Faalt ook de terugval-reviewer, schakel dan
-  niet stilzwijgend over: meld de fout en vraag hoe verder te gaan.
+- **Agentindeling: hoofdagent + één uitvoerder + één reviewer.** De hoofdagent draait op het
+  model dat ik in de chat heb gekozen en doet zelf het onderzoek, de analyse, de planning, de
+  controle van het resultaat, de UI-tests en alle reviewfixes. Start daar geen aparte agents
+  voor, ook niet per deelvraag of repo. Twee stappen gaan wel naar een subagent met een verse
+  context:
+  - **Uitvoeren (stap 5)** gaat naar één uitvoerder op een **goedkoper model**: standaard
+    Sonnet, Haiku alleen bij puur mechanisch werk.
+  - **De onafhankelijke review (stap 6)** gaat naar één read-only reviewer, bij voorkeur op
+    een model van een **andere provider** dan de hoofdagent (hoofdagent Claude → reviewer
+    Google/Gemini 4 Neon), met terugval op de eigen provider als die andere provider geen
+    ruimte heeft. Zie stap 6 voor de volgorde per harness.
+
+  Er schrijft altijd maar één agent tegelijk: wijzig zelf niets in de worktree zolang de
+  uitvoerder bezig is. Heeft het harness geen subagents, voer het plan dan zelf uit, doe zelf
+  de review en meld dat het goedkopere model niet is gebruikt en de review niet onafhankelijk
+  is. Faalt ook de terugval-reviewer, schakel dan niet stilzwijgend over: meld de fout en
+  vraag hoe verder te gaan.
 - **Kwaliteitschecks.** Draaien er hooks die automatisch formatten, linten, testen en
   route-detectie doen (typische Claude Code-setup)? Vertrouw daarop. Zo niet (bv. Pi)?
   Draai de stack-specifieke formatter, linter, tests en route-check dan zélf expliciet, en
@@ -235,7 +242,8 @@ Leg in eigen woorden uit **wat er technisch moet gebeuren**:
 Verken als hoofdagent zelf de codebase **read-only**, beknopt, en lees alleen wat relevant
 is voor de story. Gebruik `read` en gerichte zoekcommando's. Onderbouw oorzaak/gedrag,
 relevante bestanden, aannames, risico's en edge cases met concrete bronverwijzingen en
-vertaal die zelf naar het plan. Delegeer dit niet: dezelfde agent analyseert en bouwt.
+vertaal die zelf naar het plan. Delegeer dit niet: de uitvoerder in stap 5 kent alleen jouw
+plan, dus wat je hier vindt en niet opschrijft, is hij kwijt.
 
 > **Bug-story voegt hier een stap 2b in (read-only validatie-script) — zie de bug-wrapper.**
 > Feature-story slaat 2b over en gaat direct door naar stap 3.
@@ -301,6 +309,27 @@ repository en maak nog geen branch. Dat gebeurt pas in stap 4 en 5.
 > Bevat het plan een migratie (zie stap 5)? Laat die dan al in de Strong Migrations-veilige
 > vorm zien, inclusief eventuele opsplitsing in meerdere migraties of deploys.
 
+### Het plan is de opdracht voor de uitvoerder
+
+In stap 5 bouwt een goedkoper model dit plan, zonder deze chat of je analyse te kennen. Zet
+daarom alles wat hij nodig heeft in het plan zelf:
+
+- het doel en de acceptatiecriteria van de story;
+- de stappen in de volgorde waarin ze gebouwd worden, met de testcode erbij;
+- bij mechanisch werk: welke bestanden het raakt;
+- wat bewust **niet** verandert, als de uitvoerder dat anders zou kunnen meenemen;
+- de exacte commando's voor de gerichte checks.
+
+Laat geen keuzes open ("kies een passende naam"): die maak jij, of je legt ze aan mij voor.
+Sluit het plan af met één regel over het model, zodat ik die met Plannotator kan aanpassen:
+
+```markdown
+**Uitvoerder:** Sonnet — <reden in een halve zin>
+```
+
+Kies **Sonnet**, tenzij het plan alleen mechanisch werk bevat waar niets aan te beslissen valt
+(teksten, hernoemen, een configwaarde): dan volstaat **Haiku**. Bij twijfel is het Sonnet.
+
 **Harde gate:** ga pas naar stap 4 nadat ik het geannoteerde plan heb goedgekeurd.
 
 ## 4. Branch aanmaken (uit Shortcut)
@@ -338,17 +367,61 @@ en vraag mij om de juiste naam — anders linkt Shortcut de branch niet.
 
 ## 5. Plan uitvoeren
 
-Voer het goedgekeurde plan uit op deze branch en houd zelf de regie over alle wijzigingen.
+Laat het goedgekeurde plan op deze branch bouwen door **één uitvoerder** op het model uit de
+regel `**Uitvoerder:**` in het plan. Jij houdt de regie en controleert het resultaat. Ontbreekt
+die regel (ouder plan), gebruik dan Sonnet.
 
-Bouw de code zoals die **in het goedgekeurde plan staat** — dat is waar ik akkoord op heb
-gegeven. Blijkt tijdens het bouwen dat het anders moet (de code werkt niet, een aanname klopt
-niet, er is een betere aanpak)? Meld dat expliciet met de reden en het verschil, in plaats van
-stilzwijgend iets anders te bouwen dan ik heb goedgekeurd.
+De code wordt gebouwd zoals die **in het goedgekeurde plan staat** — dat is waar ik akkoord op
+heb gegeven. Moet het toch anders (de code werkt niet, een aanname klopt niet, er is een betere
+aanpak), leg mij dan eerst de reden en het verschil voor, in plaats van stilzwijgend iets
+anders te bouwen dan ik heb goedgekeurd.
 
-Implementeer als hoofdagent zelf en draai zelf de gerichte checks. Je bent de enige writer
-voor de actieve branch/worktree; start geen uitvoer- of testsubagent en geen aparte
-agentsessie. Ontbreekt een ontwerpkeuze of is een afwijking van het plan nodig, stop dan
-met dat onderdeel en vraag mij eerst om een beslissing.
+### Uitvoerder starten
+
+- **Claude Code:** de Agent-tool met `subagent_type: "general-purpose"` en `model: "sonnet"`
+  (of `"haiku"`). Gebruik geen `fork`: die draait altijd op het model van de hoofdagent.
+- **Paseo, als je harness zelf geen subagent op een ander model kan starten:** `create_agent`
+  met `provider: claude/<model-id>`, in de workspace van de story-worktree. Zoek het actuele
+  Sonnet- of Haiku-id op met `list_models` en de modus met `inspect_provider`.
+- **Pi met pi-subagents:** de rol `worker`, op het model dat daar in Pi voor is ingesteld. Dat
+  hoeft geen Sonnet of Haiku te zijn, zolang het goedkoper is dan de hoofdagent.
+
+Start het goedkope model niet, bijvoorbeeld door een limiet? Meld dat en vraag of je zelf mag
+bouwen; schakel niet stilzwijgend over op het duurdere model.
+
+Geef de uitvoerder in de prompt mee:
+
+- het **absolute pad** van het goedgekeurde plan, van de story-worktree en van dit bestand
+  (`story-base.md`), plus de branchnaam;
+- dat hij het plan volledig leest, en uit dit bestand **alleen** de harde regels voor code en
+  tests, de "Ontwerp- en testafspraken uit collegiale reviews" en de onderdelen over Pulse en
+  Strong Migrations in deze stap. De rest van de workflow is niet voor hem;
+- dat hij de projectinstructies (`AGENTS.md`/`CLAUDE.md`) volgt en bij een Pulse-interface de
+  `pulse-ui`-skill laadt;
+- dat hij precies het plan bouwt, alleen in die worktree, en de checks uit het plan draait;
+- dat hij **niet** commit, pusht, van branch wisselt, iets op GitHub of Shortcut plaatst of zelf
+  agents start;
+- dat hij stopt en terugmeldt, zonder zelf iets te verzinnen, als het plan niet klopt met de
+  code, een keuze openlaat, of dezelfde check drie keer faalt;
+- dat hij afsluit met: gewijzigde bestanden, gedraaide checks met uitkomst, en elke afwijking
+  van het plan.
+
+Hervat je op een branch waar al werk staat? Zeg dan ook welke planstappen al klaar zijn.
+
+### Resultaat controleren
+
+Het verslag van de uitvoerder is geen bewijs. Controleer als hoofdagent zelf, vóór stap 6:
+
+1. Leg `git status --short` en de volledige diff, inclusief nieuwe bestanden, naast het plan:
+   alles gebouwd, niets extra's, geen commits.
+2. Draai de gerichte checks zelf opnieuw.
+3. Klopt er iets niet? Stuur dezelfde uitvoerder één gerichte correctie met plek en verwacht
+   resultaat. Is het daarna nog niet goed, maak het dan zelf af. Een kleine fix van een paar
+   regels doe je meteen zelf.
+4. Meldt de uitvoerder een gat of fout in het plan, zoek dat dan zelf uit. Verandert de
+   oplossing het goedgekeurde ontwerp, vraag mij dan eerst om een beslissing.
+
+Meld in je volgende bericht op welk model er gebouwd is.
 
 ### Werk je aan een interface? → check op Pulse
 

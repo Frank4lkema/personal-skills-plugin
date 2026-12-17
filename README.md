@@ -34,13 +34,16 @@ Na het succesvol vastleggen in Obsidian ruimen de story-workflows automatisch hu
 worktree op, zonder extra bevestiging. Lokaal te bewaren bestanden worden eerst veiliggesteld;
 branch en PR blijven behouden. Alleen een PR openen triggert het opruimen nog niet.
 
-Alle workflows houden onderzoek, analyse, planning, uitvoering, tests en fixes bij de
-**hoofdagent**. Alleen een onafhankelijke review gaat naar **één aparte read-only reviewer**;
-geen losse analyse-, uitvoer- of testagents meer. De story-workflows gebruiken die reviewer
+Alle workflows houden onderzoek, analyse, planning, tests en fixes bij de **hoofdagent**, op
+het model dat je in de chat hebt gekozen. In de drie story-workflows bouwt **één uitvoerder op
+een goedkoper model** het goedgekeurde plan: standaard Sonnet, Haiku bij puur mechanisch werk
+(in Pi de rol `worker`). Het model staat onderaan het plan, dus je kunt het in Plannotator
+aanpassen. De hoofdagent controleert daarna zelf de diff en de checks. Een onafhankelijke
+review gaat naar **één aparte read-only reviewer**. De story-workflows gebruiken die reviewer
 vóór Plannotator Review, bij voorkeur Gemini 4 Neon (via Antigravity) met terugval op Claude, en leggen
 de bevindingen direct vast in de Obsidian Dev Log; `/review-analyse` haalt daar learnings uit. De overige workflows krijgen hierdoor geen extra reviewstap.
-Zonder subagentondersteuning doet de hoofdagent ook de review, met de expliciete melding
-dat die niet onafhankelijk is.
+Zonder subagentondersteuning doet de hoofdagent ook de uitvoering en de review, met de
+expliciete melding dat die review niet onafhankelijk is.
 
 De story-workflows hebben ook vaste **communicatieregels**, omdat ze over meerdere sessies
 lopen. Elk bericht waarin de agent op je wacht, begint met de stand (`Stap 6 van 13 klaar: …

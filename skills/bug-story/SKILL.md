@@ -38,8 +38,10 @@ Volgorde voor een bug-story:
 3. **→ STAP 2b hieronder: validatie met read-only Ruby-script (harde gate).**
 4. Plan opstellen via **Plannotator** (annotate → verwerken + beslissingenlog onderaan → akkoord)
 5. Branch aanmaken uit Shortcut (moet `sc-<STORY_ID>` bevatten)
-6. Zelf het plan uitvoeren en checks draaien in de hoofdcontext — **alleen de bug fixen**,
-   geen extra features/refactors tenzij nodig voor de fix.
+6. Plan laten uitvoeren door één uitvoerder op een goedkoper model (Sonnet, of Haiku bij puur
+   mechanisch werk); daarna zelf de diff en checks controleren — **alleen de bug fixen**, geen
+   extra features/refactors tenzij nodig voor de fix. Zet dat ook in de prompt, en dat het
+   validatiescript uit stap 2b ongemoeid blijft.
 7. Eén read-only reviewer, bij voorkeur van een andere provider (Gemini 4 Neon via Antigravity) met terugval op Claude; bevindingen direct in de Obsidian Dev Log; daarna **Plannotator Review**; fixes zelf uitvoeren
 8. Pull request maken, plus de `**Risk:**`-regel als de repo een `change-risk`-skill heeft (basis-stap 7a)
 9. Wachten op Greptile

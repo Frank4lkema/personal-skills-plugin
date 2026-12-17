@@ -62,8 +62,9 @@ Volgorde voor een feedback-story:
    - **Te groot of geen wijziging nodig** → **Afslag** (zie onder): comment na mijn akkoord + Obsidian.
 4. Plan opstellen via **Plannotator** (annotate → verwerken + beslissingenlog onderaan → akkoord)
 5. Branch aanmaken uit Shortcut (moet `sc-<STORY_ID>` bevatten)
-6. Zelf het plan uitvoeren en checks draaien in de hoofdcontext — **blijf binnen het bestek
-   dat je in 2b hebt vastgesteld**. Loopt het tijdens de uitvoering alsnog uit, stop dan en
+6. Plan laten uitvoeren door één uitvoerder op een goedkoper model (Sonnet, of Haiku bij puur
+   mechanisch werk); daarna zelf de diff en checks controleren — **blijf binnen het bestek
+   dat je in 2b hebt vastgesteld** en geef dat bestek mee in de prompt. Loopt het tijdens de uitvoering alsnog uit, stop dan en
    neem de Afslag alsnog; maak het niet stilzwijgend groter.
 7. Eén read-only reviewer, bij voorkeur van een andere provider (Gemini 4 Neon via Antigravity) met terugval op Claude; bevindingen direct in de Obsidian Dev Log; daarna **Plannotator Review**; fixes zelf uitvoeren
 8. Pull request maken, plus de `**Risk:**`-regel als de repo een `change-risk`-skill heeft (basis-stap 7a)

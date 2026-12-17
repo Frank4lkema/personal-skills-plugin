@@ -34,7 +34,7 @@ Feature-story = de gedeelde basis zoals hij is:
 2. Zelf analyseren en uitleggen in de hoofdcontext (read-only)
 3. Plan opstellen via **Plannotator** (annotate → verwerken + beslissingenlog onderaan → akkoord)
 4. Branch aanmaken uit Shortcut (moet `sc-<STORY_ID>` bevatten)
-5. Zelf het plan uitvoeren en checks draaien in de hoofdcontext
+5. Plan laten uitvoeren door één uitvoerder op een goedkoper model (Sonnet, of Haiku bij puur mechanisch werk); daarna zelf de diff en checks controleren
 6. Eén read-only reviewer, bij voorkeur van een andere provider (Gemini 4 Neon via Antigravity) met terugval op Claude; bevindingen direct in de Obsidian Dev Log; daarna **Plannotator Review**; fixes zelf uitvoeren
 7. Pull request maken, plus de `**Risk:**`-regel als de repo een `change-risk`-skill heeft (basis-stap 7a)
 8. Wachten op Greptile
