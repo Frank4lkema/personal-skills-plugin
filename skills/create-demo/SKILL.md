@@ -181,8 +181,8 @@ echt het scherm toont — niet leeg, geen loginscherm, geen 403. Log daarvoor in
 e-mailadres dat ik je geef (op dev is alleen het adres genoeg; vraag welk).
 
 Werkt er iets niet, herstel het en kijk opnieuw. Rapporteer pass/fail per onderwerp met bewijs
-(screenshot of wat je zag) en sluit gestarte processen af. Heb je browserautomatisering? Klik
-de pagina dan echt door.
+(screenshot of wat je zag) en sluit gestarte processen af. Klik de pagina ook echt door, bij
+voorkeur met `agent-browser` (zichtbaar venster, `click … --human`).
 
 Ontbreekt de data om iets te tonen (leeg scherm, geen records in die status)? Zeg dat erbij —
 dan weet ik dat ik voor de review nog data moet regelen of dat onderwerp moet overslaan.
