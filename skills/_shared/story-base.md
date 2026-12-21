@@ -480,7 +480,8 @@ ls config/initializers/strong_migrations.rb 2>/dev/null
 
 Draai de migratie lokaal (`bin/rails db:migrate`) zodat Strong Migrations hem controleert,
 en controleer dat `db/schema.rb` of `db/structure.sql` alleen de bedoelde wijziging bevat.
-Dit hoort ook bij de self-review in stap 6.
+Houdt de repo dumpwijzigingen buiten migratie-PR's, zoals mother5 (zie `AGENTS.md`), commit
+de dump dan niet mee. Dit hoort ook bij de self-review in stap 6.
 
 Zorgen hooks in jouw setup automatisch voor formatten/linten van gewijzigde files? Vertrouw
 daarop. Zo niet, draai de stack-specifieke formatter/linter en relevante tests dan zelf, en
@@ -591,8 +592,70 @@ Loop hierbij zelf ook nog even de diff na op de harde code-afspraken bovenaan:
   code op als bijvangst.
 
 ```bash
-git diff main...HEAD | grep -nE '^\+\s*(#|//|/\*|<!--)'
+git diff origin/HEAD...HEAD | grep -nE '^\+\s*(#|//|/\*|<!--)'
 ```
+
+### 6b. Voor je de PR opent: wat de vaste reviewers aankaarten
+
+Dit is wat mijn vaste reviewers tussen juni en december 2026 op mijn PR's aankaartten en wat
+tot changes requested leidde. Loop het na als laatste stap vóór stap 7. Een treffer is niet
+automatisch fout: kun je hem in één zin verdedigen, laat hem dan staan; anders haal je hem weg.
+
+```bash
+git diff --shortstat origin/HEAD...HEAD
+git diff --name-only origin/HEAD...HEAD
+git diff origin/HEAD...HEAD -- '*.rb' | grep -nE '^\+.*\breturn nil\b'
+git diff origin/HEAD...HEAD -- '*.rb' | grep -nE '^\+.*(\brescue\b|\braise\b|timeout:|dependent: nil|start_with\?|is_a\?\()'
+git diff origin/HEAD...HEAD -- app/models | grep -nE '^\+.*((has_many|has_one).*->|default_scope)'
+git diff origin/HEAD...HEAD -- spec | grep -nE '^\+.*(Nokogiri|response\.body|\.each do|\.times|Array\.new)'
+git diff origin/HEAD...HEAD -- Gemfile.lock | grep -A2 'BUNDLED WITH'
+```
+
+- **Grootte.** Is de diff groter dan ~500 regels (zonder lockfiles en dumps)? Dan is de kans
+  op changes requested 42%, tegen 7% onder de 50 regels. Splits waar het kan, bijvoorbeeld
+  eerst de migratie of refactor en daarna de feature. Kan het niet, leg dan in het plan uit
+  waarom.
+- **Tests: liever minder en lichter dan meer.** Reviewers kaarten vooral overbodige of te
+  zware tests aan, bijna nooit ontbrekende.
+  - Request specs checken alleen de HTTP-status en of records zijn aangemaakt, gewijzigd of
+    verwijderd. Geen teksten uit `response.body` en geen Nokogiri; schermtekst hoort in een
+    system spec of een helper-spec.
+  - Gebruik de testsoort die de repo gebruikt: geen nieuwe view specs in mother5, geen request
+    specs in drindex en geen nieuwe feature specs in postpaid zonder overleg.
+  - Geen loops, `.times` of `Array.new` voor testdata; maak zo min mogelijk records aan.
+  - Geen logica in de testopzet (`unless X.exists?`, `Shop.first || create`), maar factories
+    en traits. Geen helper-methods in een spec-file.
+  - `describe "#method"`, een `context` per geval, `subject` voor de aanroep, `let` voor data
+    en één gedrag per `it`.
+  - Test geen triviale methods, geen gedrag van libraries of config en niet de afwezigheid van
+    verwijderde code. Een fix van één regel krijgt geen tientallen regels spec.
+- **Geen defensieve agent-code.** `return` in plaats van `return nil`. Geen opties die gelijk
+  zijn aan de default (`timeout:`, `dependent: nil`, vlaggen op `false`). Geen typecheck waar
+  `&.` of het contract volstaat. Exacte vergelijkingen in plaats van `start_with?`.
+- **Errors.** Geen eigen `Error`-class of `raise` die niemand rescuet: dat is alleen
+  Sentry-ruis. Meld een business-failure in een job met `Sentry.capture_message`; laat
+  exceptions die moeten retryen gewoon raisen. Geen `rescue` met Sentry-melding per record in
+  een loop. Geen `ActiveRecord::RecordNotFound` voor iets dat geen AR-model is.
+- **Eerst het bestaande uitbreiden.** Breid een bestaande endpoint, query, scope of helper uit
+  voordat je een nieuwe maakt. Een nieuwe client volgt de bestaande request/response-structuur.
+  Mails in mother5 volgen de Mailroom-standaard. Meng geen oude en nieuwe Pulse in één scherm.
+- **Geen nieuwe abstractie voor één of twee plekken**: geen concern, constant, helper of
+  `Outcome`-wrapper als het ook direct kan.
+- **Plek van logica.** Een query met businessbetekenis wordt een scope. Geen scope-lambda of
+  default scope op een association. Enums als string-kolom. Mass-updates in één query.
+  `includes` en formulierdata staan in de controller. Jobs orkestreren alleen.
+- **Richting en app-grens.** Kun je in één zin zeggen waarom dit de oorzaak oplost en geen
+  pleister is, en waarom het in déze app hoort? Bouw geen speciaal geval voor één type in een
+  generiek overzicht. Lukt die zin niet, leg het mij dan voor vóór de PR.
+- **Ruis in de diff.**
+  - Geen achtergebleven scripts of bestanden in `script/` of `tmp/`.
+  - Geen boilerplate uit een Rails- of gem-template die deze app niet nodig heeft.
+  - `BUNDLED WITH` blijft gelijk, en `Gemfile.lock` wijzigt alleen samen met de `Gemfile`.
+  - Schema- en structure-dumps volgen de repo-afspraak. In mother5 horen ze niet in een
+    migratie-PR (zie `AGENTS.md`).
+- **Bewuste keuzes benoemen.** Laat je bewust iets weg, pin je een versie, of wijzigt een spec
+  door een gem- of Pulse-bump? Noem dat in de PR-beschrijving, binnen de twee zinnen van stap
+  7. Anders komt de vraag in de review.
 
 ## 7. Pull request maken
 
