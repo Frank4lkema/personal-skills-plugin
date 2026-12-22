@@ -229,7 +229,8 @@ Volg de conventie die de auto-fix-workflow ook gebruikt:
 
 ```bash
 git diff HEAD -- Gemfile.lock | grep -A2 'BUNDLED WITH'   # Ruby: moet leeg zijn, zie stap 4
-git add -A
+git status --short
+git add <manifest, lockfile en andere bestanden van deze bump>
 git commit -m "Security: bump <package> to <doelversie> (<severity>)"
 git push -u origin HEAD
 gh pr create --repo "$REPO" \

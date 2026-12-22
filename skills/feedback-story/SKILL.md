@@ -53,7 +53,7 @@ gegenereerde kopie van `skills/_shared/story-base.md` — wijzigingen horen in d
 Volgorde voor een feedback-story:
 
 0. Hervatten-check — ligt er al werk voor deze story? (basis-stap 0)
-1. Story ophalen via de **`shortcut-story-api`-skill** (REST API — géén browser)
+1. Story ophalen met curl via de Shortcut **REST API** (géén browser, niet via de `shortcut-story-api`-skill)
 2. Zelf analyseren en uitleggen in de hoofdcontext (read-only) — richt de analyse
    op **wat de melder écht vraagt**, niet op de letterlijke formulering. Feedback is vaak
    een voorgestelde oplossing; zoek het onderliggende probleem.
@@ -140,7 +140,7 @@ te maken.
      ```bash
      curl -s -X POST \
        -H "Content-Type: application/json" \
-       -H "Shortcut-Token: $SHORTCUT_API_TOKEN" \
+       -H "Shortcut-Token: $SHORTCUT_TOKEN" \
        -d '{"text":"Past niet binnen klein bestek: <reden>. Nodig: <beslissing PO>."}' \
        "https://api.app.shortcut.com/api/v3/stories/<STORY_ID>/comments"
      ```

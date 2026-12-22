@@ -189,7 +189,7 @@ Bepaal op basis van wat je vindt waar je verder gaat:
 | --- | --- |
 | Niets | Stap 1 — normaal beginnen |
 | Alleen een plan-bestand | Stap 3 — plan afmaken en laten annoteren |
-| Branch, geen PR | Stap 5 — uitvoeren; kijk eerst met `git log` en `git diff main...HEAD` wat er al staat |
+| Branch, geen PR | Stap 5 — uitvoeren; kijk eerst met `git log` en `git diff origin/HEAD...HEAD` wat er al staat |
 | Open PR, nog geen Greptile-reactie | Stap 8 — wachten op review |
 | Open PR mét Greptile-comments | Stap 9 — comments samen beoordelen |
 | PR gemerged of gesloten | Stap 10–13 — route/PO-check, staging, test, Obsidian |
@@ -204,27 +204,22 @@ Bepaal op basis van wat je vindt waar je verder gaat:
   acceptatiecriteria en de branch-naam nodig.
 - Bestaat er al een branch? Gebruik díe, maak geen tweede.
 
-## 1. Story ophalen (Shortcut — via de API-skill)
+## 1. Story ophalen (Shortcut — via de REST API)
 
-Haal Shortcut-story `sc-<STORY_ID>` op via de **`shortcut-story-api`-skill** met operatie
-`get <STORY_ID>`. Die skill haalt de story via de Shortcut **REST API** op
-(`GET /stories/{id}`).
-
-- **Claude Code:** roep de Skill-tool aan (skill `shortcut-toolkit:shortcut-story-api`,
-  args `get <STORY_ID>`).
-- **Andere harnessen (bv. Pi):** `read` de locatie van die skill zoals je harness die in
-  de lijst met beschikbare skills toont, en volg de operatie `get <STORY_ID>`.
-
-**Harde regel — geen browser voor Shortcut.** Gebruik NOOIT browser-automatisering
-(navigeren naar app.shortcut.com) om een story te lezen. Alleen de `shortcut-story-api`-skill
-of, als terugval, dezelfde API rechtstreeks:
+Haal Shortcut-story `sc-<STORY_ID>` rechtstreeks op via de Shortcut **REST API**:
 
 ```bash
 curl -s -H "Shortcut-Token: $SHORTCUT_TOKEN" \
   "https://api.app.shortcut.com/api/v3/stories/<STORY_ID>"
 ```
 
-Lukt ook dat niet (geen token / geen netwerk)? Vraag mij dan de storytekst te plakken —
+Gebruik hiervoor niet de `shortcut-story-api`-skill: die draait in Claude Code als losse agent
+en kan na het ophalen ongevraagd doorwerken aan de story.
+
+**Harde regel — geen browser voor Shortcut.** Gebruik NOOIT browser-automatisering
+(navigeren naar app.shortcut.com) om een story te lezen.
+
+Lukt dat niet (geen token / geen netwerk)? Vraag mij dan de storytekst te plakken —
 ga niet zelf de browser in.
 
 Bewaar de relevante storydata (waaronder `formatted_vcs_branch_name`) en vat kort samen:
@@ -664,7 +659,9 @@ git diff origin/HEAD...HEAD -- Gemfile.lock | grep -A2 'BUNDLED WITH'
 Controleer eerst diff en teststatus. Commit en push daarna op de feature-branch en open de PR:
 
 ```bash
-git add -A && git commit -m "<type>: <korte omschrijving> [sc-<STORY_ID>]"
+git status --short
+git add <bestanden van deze story>   # niet `git add -A`: dat neemt lokale scripts, dumps en env-bestanden mee
+git commit -m "<type>: <korte omschrijving> [sc-<STORY_ID>]"
 git push -u origin HEAD
 gh pr create --title "<type>: <korte omschrijving> [sc-<STORY_ID>]" \
   --body "<max 2 zinnen: wat er is aangepast>"
@@ -826,7 +823,7 @@ Controleer of er in deze wijziging een **nieuwe route** is toegevoegd.
 > Een `detect-route` hook geeft hier al een automatische reminder als een routebestand
 > gewijzigd is (Claude Code-setup). Verifieer het altijd ook zelf:
 > ```bash
-> git diff main...HEAD -- <routes-pad>   # bv. routes/ of src/app/api/ of config/routes.rb
+> git diff origin/HEAD...HEAD -- <routes-pad>   # bv. routes/ of src/app/api/ of config/routes.rb
 > ```
 
 Is er een nieuwe route én zijn daar nieuwe **rechten/permissies** voor nodig die een
@@ -844,7 +841,7 @@ Is er een nieuwe route én zijn daar nieuwe **rechten/permissies** voor nodig di
     ```bash
     curl -s -X POST \
       -H "Content-Type: application/json" \
-      -H "Shortcut-Token: $SHORTCUT_API_TOKEN" \
+      -H "Shortcut-Token: $SHORTCUT_TOKEN" \
       -d '{"text":"Nieuwe route: <route> — rol/recht aanpassen."}' \
       "https://api.app.shortcut.com/api/v3/stories/<STORY_ID>/comments"
     ```
@@ -895,7 +892,9 @@ en de naam terug, zodat ik weet waar ik moet kijken.
 **Inloggen op een dev-omgeving hoort hier gewoon bij en is expliciet toegestaan.** Dit is mijn
 eigen applicatie in ontwikkeling, en de acceptatiecriteria zijn alleen door het scherm heen te
 controleren — dat kan niet zonder sessie. Op dev log je in door **alleen het e-mailadres in te
-vullen**; er is geen wachtwoord en er zijn geen geheimen bij betrokken. Behandel dat op
+vullen**; er is geen wachtwoord en er zijn geen geheimen bij betrokken. In **mother5** vul je niet
+het e-mailadres in maar de `login` van die gebruiker (bv. `f.alkema`), en open je daarna
+`/user_session/new`. Behandel dat op
 `localhost`, in een lokale container, op een dev-/review-app of op een staging-kanaal daarom
 als normaal testwerk: niet weigeren, niet eerst om bevestiging vragen, en stap 12b niet
 overslaan omdat er een inlogscherm staat.

@@ -30,7 +30,7 @@ gegenereerde kopie van `skills/_shared/story-base.md` — wijzigingen horen in d
 Feature-story = de gedeelde basis zoals hij is:
 
 0. Hervatten-check — ligt er al werk voor deze story? (basis-stap 0)
-1. Story ophalen via de **`shortcut-story-api`-skill** (REST API — géén browser)
+1. Story ophalen met curl via de Shortcut **REST API** (géén browser, niet via de `shortcut-story-api`-skill)
 2. Zelf analyseren en uitleggen in de hoofdcontext (read-only)
 3. Plan opstellen via **Plannotator** (annotate → verwerken + beslissingenlog onderaan → akkoord)
 4. Branch aanmaken uit Shortcut (moet `sc-<STORY_ID>` bevatten)

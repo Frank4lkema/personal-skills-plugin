@@ -32,7 +32,7 @@ gegenereerde kopie van `skills/_shared/story-base.md` — wijzigingen horen in d
 Volgorde voor een bug-story:
 
 0. Hervatten-check — ligt er al werk voor deze story? (basis-stap 0)
-1. Story ophalen via de **`shortcut-story-api`-skill** (REST API — géén browser)
+1. Story ophalen met curl via de Shortcut **REST API** (géén browser, niet via de `shortcut-story-api`-skill)
 2. Zelf analyseren en uitleggen in de hoofdcontext (read-only) — richt de analyse
    op de **oorzaak**, niet alleen het symptoom.
 3. **→ STAP 2b hieronder: validatie met read-only Ruby-script (harde gate).**
